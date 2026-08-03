@@ -1,0 +1,45 @@
+Start
+  │
+  ▼
+User Visits Website
+  │
+  ▼
+Register / Login
+  │
+  ▼
+Select Role
+(User / Tarot Reader / Spiritual Consultant / Administrator)
+  │
+  ▼
+Dashboard
+  │
+  ├───────────────────────────────┐
+  │                               │
+  ▼                               ▼
+Palm Reading                 Tarot Reading
+  │                               │
+  ▼                               ▼
+Upload Palm Image           Select Tarot Spread
+  │                               │
+  ▼                               ▼
+AI Palm Analysis            Choose Tarot Cards
+  │                               │
+  ▼                               ▼
+Generate Palm Report        AI Tarot Interpretation
+  │                               │
+  └──────────────┬────────────────┘
+                 │
+                 ▼
+      Personalized Recommendations
+                 │
+                 ▼
+          Save Reading History
+                 │
+                 ▼
+        View Dashboard & Reports
+                 │
+                 ▼
+               Logout
+                 │
+                 ▼
+                End

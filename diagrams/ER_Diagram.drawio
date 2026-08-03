@@ -1,0 +1,9 @@
+Users
+│
+├──────────────┬─────────────┬──────────────┬──────────────┐
+│              │             │              │
+▼              ▼             ▼              ▼
+UserProfile  PalmReadings  TarotReadings  Notifications
+                                      │
+                                      ▼
+                               Recommendations

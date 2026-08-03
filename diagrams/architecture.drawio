@@ -1,0 +1,90 @@
+                        User
+                          │
+                          ▼
+                  React Frontend
+                          │
+             HTTP Requests (REST API)
+                          │
+                          ▼
+                 FastAPI Backend
+        ┌───────────┼─────────────┐
+        │           │             │
+        ▼           ▼             ▼
+ Authentication  AI Engine   Business Logic
+        │           │             │
+        └───────────┼─────────────┘
+                    │
+                    ▼
+              PostgreSQL Database
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                         +----------------------+
+                           |       USER           |
+                           +----------------------+
+                                      |
+                                      |
+                                      v
+                     +--------------------------------+
+                     |   React Frontend (Vite)        |
+                     |--------------------------------|
+                     | • Home Page                    |
+                     | • Login                        |
+                     | • Register                     |
+                     | • Dashboard                    |
+                     | • Palm Reading                 |
+                     | • Tarot Reading                |
+                     | • Profile                      |
+                     | • History                      |
+                     +--------------------------------+
+                                      |
+                           HTTP API Requests
+                                      |
+                                      v
+                    +---------------------------------+
+                    |       FastAPI Backend           |
+                    |---------------------------------|
+                    | Authentication                  |
+                    | User Management                 |
+                    | Palm Reading Service            |
+                    | Tarot Reading Service           |
+                    | Recommendation Engine           |
+                    | Notification Service            |
+                    +---------------------------------+
+                        |          |            |
+                        |          |            |
+                        |          |            |
+                        v          v            v
+          +----------------+  +----------------+  +----------------+
+          | PostgreSQL DB  |  | AI Models      |  | Image Storage  |
+          |----------------|  |----------------|  |----------------|
+          | Users          |  | Palm Analysis  |  | Palm Images    |
+          | UserProfile    |  | Tarot Analysis |  | Uploaded Files |
+          | PalmReadings   |  +----------------+  +----------------+
+          | TarotReadings  |
+          | Recommendations|
+          | Notifications  |
+          +----------------+

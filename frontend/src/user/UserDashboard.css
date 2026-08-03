@@ -1,0 +1,163 @@
+body{
+    background:#0B1120;
+}
+
+/* Dashboard */
+
+.dashboard{
+    padding:30px;
+}
+
+/* Welcome Card */
+
+.welcome-card{
+    grid-column:1/-1;
+    background:linear-gradient(135deg,#7C3AED,#4F46E5);
+    border-radius:22px;
+    padding:35px;
+    color:white;
+    margin-bottom:10px;
+    box-shadow:0 20px 40px rgba(124,58,237,.30);
+}
+
+.welcome-card h1{
+    font-size:36px;
+    margin-bottom:15px;
+}
+
+.welcome-card p{
+    color:#E5E7EB;
+    line-height:1.8;
+    max-width:700px;
+}
+
+/* Statistics */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:22px;
+    margin-bottom:30px;
+}
+
+.stat-card{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+    padding:25px;
+    backdrop-filter:blur(12px);
+    transition:.3s;
+}
+
+.stat-card:hover{
+    transform:translateY(-8px);
+    border-color:#7C3AED;
+}
+
+.stat-card h3{
+    color:#CBD5E1;
+    margin-bottom:12px;
+    font-size:16px;
+}
+
+.stat-card h1{
+    color:#FBBF24;
+    font-size:34px;
+}
+
+/* Grid */
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:25px;
+}
+
+/* Cards */
+
+.card{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    padding:28px;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    border-color:#7C3AED;
+    box-shadow:0 15px 35px rgba(124,58,237,.25);
+}
+
+.card h2{
+    color:#FBBF24;
+    margin-bottom:18px;
+    font-size:24px;
+}
+
+.card p{
+    color:#CBD5E1;
+    line-height:1.8;
+    margin-bottom:10px;
+}
+
+/* Buttons */
+
+.card button{
+    margin-top:20px;
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    background:linear-gradient(135deg,#7C3AED,#9333EA);
+    color:white;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.card button:hover{
+    transform:scale(1.03);
+    box-shadow:0 12px 30px rgba(124,58,237,.35);
+}
+
+/* Progress */
+
+.progress-bar{
+    width:100%;
+    height:12px;
+    border-radius:20px;
+    background:#1E293B;
+    overflow:hidden;
+    margin-top:15px;
+}
+
+.progress-fill{
+    width:78%;
+    height:100%;
+    background:linear-gradient(90deg,#7C3AED,#FBBF24);
+}
+
+/* Responsive */
+
+@media(max-width:900px){
+
+.dashboard{
+    padding:15px;
+}
+
+.dashboard-grid{
+    grid-template-columns:1fr;
+}
+
+.stats{
+    grid-template-columns:1fr;
+}
+
+.welcome-card h1{
+    font-size:28px;
+}
+
+}
