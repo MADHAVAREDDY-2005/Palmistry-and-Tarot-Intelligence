@@ -1,38 +1,35 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.routers import auth, users, palm, tarot, personality, trend, scoring, recommendation, dashboard
+from app.database import Base, engine
 
-from .database import engine
-from .models import Base
-from .auth import router
-from .palm.router import router as palm_router
-from .tarot.router import router as tarot_router
-from .insights.router import router as insights_router
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="Palmistry & Tarot Intelligence Platform API",
+    title="AI Palmistry & Tarot Intelligence Platform API",
+    description="API for Authentication and RBAC - Module 1",
     version="1.0.0"
 )
 
-# Enable CORS
+# Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=["*"], # For development
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(router)
-app.include_router(palm_router)
-app.include_router(tarot_router)
-app.include_router(insights_router)
+app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
+app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(palm.router, prefix="/api/palm", tags=["Palm Analysis"])
+app.include_router(tarot.router, prefix="/api/tarot", tags=["Tarot Reading"])
+app.include_router(personality.router, prefix="/api/personality", tags=["Personality Intelligence"])
+app.include_router(trend.router, prefix="/api/trend", tags=["Life Trend Analysis"])
+app.include_router(scoring.router, prefix="/api/scoring", tags=["Spiritual Guidance Scoring"])
+app.include_router(recommendation.router, prefix="/api/recommendation", tags=["Recommendation Engine"])
+app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Dashboard & Analytics"])
 
-@app.get("/")
-def home():
-    return {
-        "message": "Palmistry & Tarot Backend Running"
-    }
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}

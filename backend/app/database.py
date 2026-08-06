@@ -1,28 +1,22 @@
 import os
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+from dotenv import load_dotenv
+from motor.motor_asyncio import AsyncIOMotorClient
 
-# Load environment variables
 load_dotenv()
 
-DATABASE_URL = (
-    f"postgresql://{os.getenv('DATABASE_USER')}:"
-    f"{os.getenv('DATABASE_PASSWORD')}@"
-    f"{os.getenv('DATABASE_HOST')}:"
-    f"{os.getenv('DATABASE_PORT')}/"
-    f"{os.getenv('DATABASE_NAME')}"
-)
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/infosys")
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:password@localhost:27017/")
 
 engine = create_engine(DATABASE_URL)
-
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
+
+# MongoDB Client setup
+mongo_client = AsyncIOMotorClient(MONGO_URI)
+mongo_db = mongo_client.infosys
 
 def get_db():
     db = SessionLocal()
@@ -30,3 +24,6 @@ def get_db():
         yield db
     finally:
         db.close()
+
+async def get_mongo():
+    yield mongo_db
