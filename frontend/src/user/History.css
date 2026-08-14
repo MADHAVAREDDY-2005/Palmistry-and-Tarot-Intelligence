@@ -71,3 +71,18 @@
     padding: 4px 0;
     font-size: 13px;
 }
+
+.history-download-btn {
+    margin-left: 10px;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(124, 58, 237, 0.2);
+    color: #E9D5FF;
+    cursor: pointer;
+}
+
+.history-download-btn:hover {
+    background: rgba(124, 58, 237, 0.4);
+}

@@ -25,38 +25,27 @@ function DashboardLayout({ title, children }) {
     navigate("/");
   };
 
-  const menuItems = [
-    {
-      name: "Dashboard",
-      icon: <FaHome />,
-      path: "/user-dashboard",
-    },
-    {
-      name: "Palm Reading",
-      icon: <FaHandPaper />,
-      path: "/palm-reading",
-    },
-    {
-      name: "Tarot Reading",
-      icon: <FaMagic />,
-      path: "/tarot-reading",
-    },
-    {
-      name: "History",
-      icon: <FaHistory />,
-      path: "/history",
-    },
-    {
-      name: "Insights",
-      icon: <FaChartLine />,
-      path: "/insights",
-    },
-    {
-      name: "Profile",
-      icon: <FaUserCircle />,
-      path: "/profile",
-    },
-  ];
+  const MENUS_BY_ROLE = {
+    User: [
+      { name: "Dashboard", icon: <FaHome />, path: "/user-dashboard" },
+      { name: "Palm Reading", icon: <FaHandPaper />, path: "/palm-reading" },
+      { name: "Tarot Reading", icon: <FaMagic />, path: "/tarot-reading" },
+      { name: "History", icon: <FaHistory />, path: "/history" },
+      { name: "Insights", icon: <FaChartLine />, path: "/insights" },
+      { name: "Profile", icon: <FaUserCircle />, path: "/profile" },
+    ],
+    Administrator: [
+      { name: "Dashboard", icon: <FaHome />, path: "/admin-dashboard" },
+    ],
+    "Tarot Reader": [
+      { name: "Dashboard", icon: <FaHome />, path: "/tarot-dashboard" },
+    ],
+    "Spiritual Consultant": [
+      { name: "Dashboard", icon: <FaHome />, path: "/consultant-dashboard" },
+    ],
+  };
+
+  const menuItems = MENUS_BY_ROLE[user.role] || MENUS_BY_ROLE.User;
 
   return (
     <div className="layout">

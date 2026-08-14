@@ -62,6 +62,27 @@ function History() {
     }
   };
 
+  
+  
+  const downloadPdf = async (e, type, id) => {
+    e.stopPropagation(); // don't trigger the row's expand/collapse
+    try {
+      const response = await api.get(`/reports/${type}/${id}/pdf`, {
+        responseType: "blob",
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `${type}_reading_${id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("Could not download the PDF. Please try again.");
+    }
+  };
+
   const formatDate = (isoString) => {
     if (!isoString) return "";
     return new Date(isoString).toLocaleDateString(undefined, {
@@ -89,6 +110,29 @@ function History() {
 
       {!loading && !error && (
         <>
+          <div className="card">
+            <button
+              className="history-download-btn"
+              onClick={async () => {
+                try {
+                  const response = await api.get("/reports/history/excel", { responseType: "blob" });
+                  const url = window.URL.createObjectURL(new Blob([response.data]));
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.setAttribute("download", "reading_history.xlsx");
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+                  window.URL.revokeObjectURL(url);
+                } catch (err) {
+                  alert("Could not download your history. Please try again.");
+                }
+              }}
+            >
+              ⬇ Download Full History (Excel)
+            </button>
+          </div>
+
           <div className="card history-section">
             <h2>🖐 Palm Readings</h2>
 
@@ -109,6 +153,12 @@ function History() {
                   <span className="history-item-confidence">
                     {Math.round((reading.confidence || 0) * 100)}%
                   </span>
+                  <button
+                    className="history-download-btn"
+                    onClick={(e) => downloadPdf(e, "palm", reading.id)}
+                  >
+                    ⬇ PDF
+                  </button>
                 </div>
 
                 {expandedType === "palm" && expandedId === reading.id && (
@@ -155,6 +205,12 @@ function History() {
                   <span className="history-item-confidence">
                     {Math.round((reading.confidence || 0) * 100)}%
                   </span>
+                  <button
+                    className="history-download-btn"
+                    onClick={(e) => downloadPdf(e, "tarot", reading.id)}
+                  >
+                    ⬇ PDF
+                  </button>
                 </div>
 
                 {expandedType === "tarot" && expandedId === reading.id && (
