@@ -22,12 +22,18 @@ body{
 
 .sidebar{
     width:270px;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    overflow-y:auto;
     background:linear-gradient(180deg,#141B34,#1F1B4B);
     border-right:1px solid rgba(255,255,255,.08);
     padding:30px 20px;
     display:flex;
     flex-direction:column;
     justify-content:space-between;
+    z-index:100;
 }
 
 .logo{
@@ -107,6 +113,7 @@ body{
 
 .main{
     flex:1;
+    margin-left:270px;
     padding:30px;
 }
 
@@ -226,7 +233,13 @@ body{
 }
 
 .sidebar{
+    position:static;
     width:100%;
+    height:auto;
+}
+
+.main{
+    margin-left:0;
 }
 
 .topbar{

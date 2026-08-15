@@ -9,6 +9,7 @@ from .tarot.router import router as tarot_router
 from .insights.router import router as insights_router
 from .admin.router import router as admin_router
 from .reports.router import router as reports_router
+from .analytics.router import router as analytics_router
 
 import socket
 
@@ -40,6 +41,7 @@ app.include_router(tarot_router)
 app.include_router(insights_router)
 app.include_router(admin_router)
 app.include_router(reports_router)
+app.include_router(analytics_router)
 @app.get("/")
 def home():
     return {
