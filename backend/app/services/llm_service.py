@@ -52,7 +52,7 @@ def synthesize_tarot_reading(drawn_cards: List[Dict[str, Any]], spread_name: str
     
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash',
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -95,7 +95,7 @@ def synthesize_palm_reading(features: Dict[str, Any]) -> Dict[str, Any]:
 
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash',
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -171,7 +171,7 @@ def generate_personality_profile(user_info: Dict[str, Any], past_readings: List[
 
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash',
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -283,7 +283,7 @@ def generate_life_trend_analysis(user_info: Dict[str, Any], past_readings: List[
 
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash',
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -417,7 +417,7 @@ def generate_recommendations(user_info: Dict[str, Any], past_readings: List[Dict
 
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash',
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",

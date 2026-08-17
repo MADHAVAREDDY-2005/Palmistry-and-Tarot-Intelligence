@@ -12,7 +12,7 @@ export default function TarotReaderDashboardPage() {
   const [activeTab, setActiveTab] = useState("analytics");
   const [sessionFilter, setSessionFilter] = useState("All");
 
-  # Modal / Note editing state
+  // Modal / Note editing state
   const [editingReport, setEditingReport] = useState(null);
   const [noteText, setNoteText] = useState("");
   const [statusVal, setStatusVal] = useState("Reviewed");
@@ -54,7 +54,7 @@ export default function TarotReaderDashboardPage() {
         reader_notes: noteText,
         status: statusVal,
       });
-      # Update local state
+      // Update local state
       setData((prev) => {
         if (!prev) return prev;
         const newReports = prev.report_management_list.map((r) =>
@@ -115,31 +115,6 @@ export default function TarotReaderDashboardPage() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-10">
-        {/* Role Selector Banner */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 mb-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <span className="p-2 bg-amber-100 text-amber-800 rounded-xl text-lg">🔮</span>
-            <div>
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Dashboard Architecture</h4>
-              <p className="text-xs text-slate-500 font-normal">Viewing 2 of 4 Role Dashboards. Switch analytical view below:</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/dashboard" className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium border border-slate-200 transition-colors flex items-center gap-1.5">
-              <span>👤</span> User Dashboard
-            </Link>
-            <span className="px-3.5 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
-              <span>🔮</span> Tarot Reader (Active)
-            </span>
-            <Link href="/dashboard/consultant" className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-medium border border-amber-200 transition-colors flex items-center gap-1.5">
-              <span>🧙</span> Consultant
-            </Link>
-            <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-medium border border-slate-200 cursor-not-allowed">
-              ⚙️ Administrator
-            </span>
-          </div>
-        </div>
-
         {/* Header Greeting */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-slate-200 gap-4">
           <div>

@@ -69,41 +69,20 @@ export default function RegisterPage() {
     formData.name.trim() && formData.email.trim() && formData.password.trim();
 
   return (
-    <div className="min-h-screen bg-white flex relative overflow-hidden">
-      {/* ============== LEFT — DECORATIVE PANEL ============== */}
-      <div className="hidden lg:flex lg:w-[45%] bg-[#FDFAF6] items-center justify-center relative">
-        <div className="relative w-[320px] h-[320px] animate-float">
-          <Image
-            src="/images/ui/tarot-art.png"
-            alt="Tarot spiritual art"
-            fill
-            className="object-contain"
-            priority
-          />
-        </div>
-        {/* Decorative dots */}
-        <div className="absolute top-24 right-16 w-3 h-3 rounded-full bg-[#E8D5B7] animate-pulse-glow"></div>
-        <div className="absolute bottom-28 left-20 w-2 h-2 rounded-full bg-[#C4956A] animate-pulse-glow" style={{ animationDelay: "2s" }}></div>
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Navbar (matches profile) */}
+      <header className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="text-xl text-gray-900">✦</span>
+          <span className="text-sm font-bold tracking-tight text-gray-900">
+            Palmistry & Tarot
+          </span>
+        </Link>
+      </header>
 
-        {/* Bottom branding */}
-        <div className="absolute bottom-8 left-0 right-0 text-center">
-          <p className="text-xs text-[#C4956A]/60 tracking-widest uppercase">
-            Palmistry & Tarot Intelligence
-          </p>
-        </div>
-      </div>
-
-      {/* ============== RIGHT — REGISTER FORM ============== */}
-      <div className="flex-1 flex items-center justify-center px-6 md:px-12 py-12">
+      {/* Main Content */}
+      <main className="flex-1 flex items-center justify-center p-6 py-12">
         <div className="w-full max-w-lg">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 mb-10">
-            <span className="text-xl">✦</span>
-            <span className="text-base font-bold tracking-tight text-gray-900">
-              Palmistry & Tarot
-            </span>
-          </Link>
-
           {/* Heading */}
           <h1 className="text-3xl font-bold text-gray-900 mb-1">
             Begin your journey
@@ -114,8 +93,8 @@ export default function RegisterPage() {
 
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-8">
-            <div className={`h-1 flex-1 rounded-full transition-colors ${step >= 1 ? "bg-[#C4956A]" : "bg-gray-200"}`}></div>
-            <div className={`h-1 flex-1 rounded-full transition-colors ${step >= 2 ? "bg-[#C4956A]" : "bg-gray-200"}`}></div>
+            <div className={`h-1 flex-1 rounded-full transition-colors ${step >= 1 ? "bg-gray-900" : "bg-gray-200"}`}></div>
+            <div className={`h-1 flex-1 rounded-full transition-colors ${step >= 2 ? "bg-gray-900" : "bg-gray-200"}`}></div>
           </div>
 
           {/* Error Message */}
@@ -229,7 +208,6 @@ export default function RegisterPage() {
                       <option value="USER">User (Guidance Seeker)</option>
                       <option value="TAROT_READER">Tarot Reader</option>
                       <option value="SPIRITUAL_CONSULTANT">Spiritual Consultant</option>
-                      <option value="ADMINISTRATOR">Administrator</option>
                     </select>
                   </div>
                 </div>
@@ -238,7 +216,7 @@ export default function RegisterPage() {
                   type="button"
                   disabled={!canProceed}
                   onClick={() => setStep(2)}
-                  className="btn-primary w-full !py-3 mt-2"
+                  className="btn-primary w-full !py-3 mt-2 !bg-gray-900 hover:!bg-gray-800 !shadow-none"
                 >
                   Continue
                   <span>→</span>
@@ -265,8 +243,8 @@ export default function RegisterPage() {
                           onClick={() => toggleItem("interests", interest)}
                           className={`px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 ${
                             selected
-                              ? "bg-[#C4956A] text-white border-[#C4956A] shadow-sm"
-                              : "bg-white text-gray-600 border-gray-200 hover:border-[#C4956A] hover:text-[#C4956A]"
+                              ? "bg-gray-900 text-white border-gray-900 shadow-sm"
+                              : "bg-white text-gray-600 border-gray-200 hover:border-gray-900 hover:text-gray-900"
                           }`}
                         >
                           {interest}
@@ -292,8 +270,8 @@ export default function RegisterPage() {
                           onClick={() => toggleItem("spiritual_goals", goal)}
                           className={`px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 ${
                             selected
-                              ? "bg-[#C4956A] text-white border-[#C4956A] shadow-sm"
-                              : "bg-white text-gray-600 border-gray-200 hover:border-[#C4956A] hover:text-[#C4956A]"
+                              ? "bg-gray-900 text-white border-gray-900 shadow-sm"
+                              : "bg-white text-gray-600 border-gray-200 hover:border-gray-900 hover:text-gray-900"
                           }`}
                         >
                           {goal}
@@ -314,7 +292,7 @@ export default function RegisterPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="btn-primary flex-1 !py-3"
+                    className="btn-primary flex-1 !py-3 !bg-gray-900 hover:!bg-gray-800 !shadow-none"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -338,18 +316,13 @@ export default function RegisterPage() {
             Already have an account?{" "}
             <Link
               href="/login"
-              className="text-[#C4956A] hover:text-[#A07850] font-semibold transition-colors"
+              className="text-gray-900 hover:underline font-semibold transition-colors"
             >
               Sign in
             </Link>
           </p>
         </div>
-      </div>
-
-      {/* ============== SUBTLE BG DECORATION (mobile) ============== */}
-      <div className="lg:hidden fixed top-4 right-4 w-[200px] h-[200px] pointer-events-none opacity-[0.04]">
-        <Image src="/images/ui/auth-mandala.png" alt="" fill className="object-contain" aria-hidden="true" />
-      </div>
+      </main>
     </div>
   );
 }

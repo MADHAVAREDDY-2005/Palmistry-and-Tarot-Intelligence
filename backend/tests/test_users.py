@@ -15,6 +15,9 @@ def db_session():
 
 @pytest.fixture
 def test_user(db_session):
+    existing = db_session.query(User).filter_by(email="test_user@example.com").first()
+    if existing:
+        return existing
     user = User(
         email="test_user@example.com",
         password_hash="fakehash",
@@ -29,7 +32,7 @@ def test_user(db_session):
 
 @pytest.fixture
 def test_user_token(test_user):
-    return create_access_token(data={"sub": str(test_user.id)})
+    return create_access_token(data={"email": test_user.email, "role": test_user.role.value})
 
 def test_get_me(client, test_user_token):
     response = client.get("/api/users/me", headers={"Authorization": f"Bearer {test_user_token}"})

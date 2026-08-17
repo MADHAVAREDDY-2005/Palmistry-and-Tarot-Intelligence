@@ -44,42 +44,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex relative overflow-hidden">
-      {/* ============== LEFT — DECORATIVE PANEL ============== */}
-      <div className="hidden lg:flex lg:w-[45%] bg-[#FDFAF6] items-center justify-center relative">
-        <div className="relative w-[360px] h-[360px] animate-float">
-          <Image
-            src="/images/ui/hero-palm.png"
-            alt="Spiritual palm art"
-            fill
-            className="object-contain"
-            priority
-          />
-        </div>
-        {/* Decorative dots */}
-        <div className="absolute top-20 left-16 w-3 h-3 rounded-full bg-[#E8D5B7] animate-pulse-glow"></div>
-        <div className="absolute bottom-32 right-20 w-2 h-2 rounded-full bg-[#C4956A] animate-pulse-glow" style={{ animationDelay: "2s" }}></div>
-        <div className="absolute top-1/3 right-12 w-2 h-2 rounded-full bg-[#E8D5B7] animate-pulse-glow" style={{ animationDelay: "4s" }}></div>
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Navbar (matches profile) */}
+      <header className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="text-xl text-gray-900">✦</span>
+          <span className="text-sm font-bold tracking-tight text-gray-900">
+            Palmistry & Tarot
+          </span>
+        </Link>
+      </header>
 
-        {/* Bottom branding */}
-        <div className="absolute bottom-8 left-0 right-0 text-center">
-          <p className="text-xs text-[#C4956A]/60 tracking-widest uppercase">
-            Palmistry & Tarot Intelligence
-          </p>
-        </div>
-      </div>
-
-      {/* ============== RIGHT — LOGIN FORM ============== */}
-      <div className="flex-1 flex items-center justify-center px-6 md:px-12 py-12">
+      {/* Main Content */}
+      <main className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 mb-10">
-            <span className="text-xl">✦</span>
-            <span className="text-base font-bold tracking-tight text-gray-900">
-              Palmistry & Tarot
-            </span>
-          </Link>
-
           {/* Heading */}
           <h1 className="text-3xl font-bold text-gray-900 mb-1">
             Welcome back
@@ -151,8 +129,8 @@ export default function LoginPage() {
               className="btn-primary w-full !py-3"
             >
               {loading ? (
-                <span className="flex items-center gap-2">
-                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
@@ -166,11 +144,11 @@ export default function LoginPage() {
 
           {/* Divider */}
           <div className="flex items-center gap-3 my-6">
-            <hr className="flex-1 border-gray-200" />
+            <hr className="flex-1 border-gray-100" />
             <span className="text-xs text-gray-400 uppercase tracking-wider">
               or continue with
             </span>
-            <hr className="flex-1 border-gray-200" />
+            <hr className="flex-1 border-gray-100" />
           </div>
 
           {/* Google Login */}
@@ -180,7 +158,6 @@ export default function LoginPage() {
               onError={() => {
                 setError("Google Login Failed");
               }}
-              useOneTap
               shape="rectangular"
               size="large"
               width="100%"
@@ -192,18 +169,13 @@ export default function LoginPage() {
             New to the platform?{" "}
             <Link
               href="/register"
-              className="text-[#C4956A] hover:text-[#A07850] font-semibold transition-colors"
+              className="text-gray-900 hover:underline font-semibold transition-colors"
             >
               Create an account
             </Link>
           </p>
         </div>
-      </div>
-
-      {/* ============== SUBTLE BG DECORATION (mobile) ============== */}
-      <div className="lg:hidden fixed top-4 right-4 w-[200px] h-[200px] pointer-events-none opacity-[0.04]">
-        <Image src="/images/ui/auth-mandala.png" alt="" fill className="object-contain" aria-hidden="true" />
-      </div>
+      </main>
     </div>
   );
 }

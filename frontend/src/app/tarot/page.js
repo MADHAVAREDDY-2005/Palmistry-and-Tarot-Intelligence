@@ -53,17 +53,18 @@ export default function TarotReadingPage() {
     if (!selectedSpread) return;
     setReadingState("shuffling");
     
-    // Call the API in the background while shuffling
+    // Call the API and shuffle timeout concurrently
     try {
-      const result = await tarotApi.drawCards(selectedSpread.id);
+      const [result] = await Promise.all([
+        tarotApi.drawCards(selectedSpread.id),
+        new Promise(resolve => setTimeout(resolve, 3000))
+      ]);
+      
       setDrawnCards(result.cards);
       setReadingReport(result.report);
       setReadingInsights(result.insights);
       
-      // Simulate shuffling time
-      setTimeout(() => {
-        setReadingState("picking");
-      }, 2500);
+      setReadingState("picking");
       
     } catch (error) {
       console.error("Failed to draw cards", error);
@@ -171,10 +172,11 @@ export default function TarotReadingPage() {
               {[...Array(5)].map((_, i) => (
                 <div 
                   key={i}
-                  className="absolute inset-0 transition-all duration-1000 ease-in-out"
+                  className="absolute inset-0 drop-shadow-2xl"
                   style={{
-                    transform: `rotate(${Math.sin((Date.now() + i*100)) * 15}deg) translateX(${Math.cos((Date.now() + i*100)) * 20}px)`,
-                    animation: `shuffle ${1.5 + (i * 0.2)}s infinite alternate ease-in-out`
+                    animation: `shuffle 1.4s infinite ease-in-out`,
+                    animationDelay: `${i * 0.2}s`,
+                    transformOrigin: 'center center'
                   }}
                 >
                   <CardBack />

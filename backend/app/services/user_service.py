@@ -11,6 +11,11 @@ def get_user_by_id(db: Session, user_id: str):
 
 def create_user(db: Session, user: UserCreate):
     hashed_password = get_password_hash(user.password)
+    # Security check: Prevent public registration as Administrator
+    assigned_role = user.role or RoleEnum.USER
+    if assigned_role == RoleEnum.ADMINISTRATOR:
+        assigned_role = RoleEnum.USER
+
     db_user = User(
         email=user.email,
         name=user.name,
@@ -18,8 +23,8 @@ def create_user(db: Session, user: UserCreate):
         age_group=user.age_group,
         interests=user.interests,
         spiritual_goals=user.spiritual_goals,
-        reading_preferences=user.reading_preferences,
-        role=user.role or RoleEnum.USER
+        reading_preferences=user.reading_preferences.model_dump() if user.reading_preferences else {},
+        role=assigned_role
     )
     db.add(db_user)
     db.commit()

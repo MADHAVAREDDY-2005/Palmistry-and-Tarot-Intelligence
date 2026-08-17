@@ -139,4 +139,39 @@ class SpiritualConsultantDashboardSummary(BaseModel):
     consultation_cases: List[ConsultationCaseItem]
     last_updated: datetime
 
+# Module 10 Part 4: Administrator Dashboard Schemas
+class SystemUser(BaseModel):
+    user_id: str
+    email: str
+    full_name: str
+    role: str
+    is_active: bool
+    created_at: str
 
+class PlatformStats(BaseModel):
+    total_users: int
+    active_sessions_24h: int
+    total_tarot_readings: int
+    total_palm_readings: int
+
+class ReadingStats(BaseModel):
+    tarot_percentage: float
+    palm_percentage: float
+    popular_spreads: List[dict]
+
+class SystemReportItem(BaseModel):
+    id: str
+    timestamp: str
+    level: str
+    message: str
+
+class AdminDashboardSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    admin_id: str
+    admin_name: str
+    platform_stats: PlatformStats
+    reading_stats: ReadingStats
+    users_list: List[SystemUser]
+    recent_reports: List[SystemReportItem]
+    last_updated: datetime

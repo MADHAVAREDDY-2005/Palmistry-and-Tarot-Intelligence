@@ -83,4 +83,16 @@ export const dashboardApi = {
   updateReportNote: (reportId, data) => fetchApi(`/dashboard/reader/report/${reportId}/note`, { method: "POST", body: JSON.stringify(data) }),
   getConsultantDashboard: () => fetchApi("/dashboard/consultant"),
   updateConsultationNote: (caseId, data) => fetchApi(`/dashboard/consultant/case/${caseId}/note`, { method: "POST", body: JSON.stringify(data) }),
+  getAdminDashboard: () => fetchApi("/dashboard/admin"),
+};
+
+export const notificationsApi = {
+  getAll: () => fetchApi("/notifications/"),
+  generateDaily: () => fetchApi("/notifications/generate-daily", { method: "POST" }),
+  markRead: (id) => fetchApi(`/notifications/${id}/read`, { method: "PUT" }),
+  announce: (data) => fetchApi("/notifications/announce", { method: "POST", body: JSON.stringify(data) }),
+};
+
+export const reportsApi = {
+  exportPortfolio: () => fetchApi("/reports/export/portfolio"),
 };

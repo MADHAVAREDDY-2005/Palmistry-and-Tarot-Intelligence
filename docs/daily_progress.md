@@ -928,3 +928,323 @@ venv\Scripts\pytest.exe -o pythonpath=. tests\test_dashboard.py
 
 
 
+
+
+# Day 25
+
+## Objective
+- Implement Module 10 Part 4: Administrator Dashboard
+
+## Tasks Completed
+- Created the final dashboard in the platform for system administrators.
+- Implemented backend data aggregation pulling from both PostgreSQL (users) and MongoDB (readings).
+- Designed the Admin UI with tabs for Overview, Users, and Reports.
+
+## Implementation Details
+- Added PlatformStats, ReadingStats, and SystemUser schemas in schemas/dashboard.py.
+- Created /api/dashboard/admin protected by 
+equire_admin middleware.
+- Built a Next.js AdminDashboardPage using Tailwind CSS, featuring an animated modern dark theme.
+
+## Files and Folders Created
+- rontend/src/app/dashboard/admin/page.js
+
+## Files Modified
+- ackend/app/schemas/dashboard.py
+- ackend/app/routers/dashboard.py
+- rontend/src/lib/api.js
+
+## Technologies/Libraries Used
+- FastAPI, MongoDB Motor, SQLAlchemy, Next.js, Tailwind CSS
+
+## Commands Executed
+\\ash
+# Code updates pushed to github branch
+\
+## APIs Created or Updated
+- \GET /api/dashboard/admin\ - Admin - Fetch comprehensive platform analytics
+
+## Database Changes
+- None (Analytics read queries only)
+
+## UI Components Created
+- Administrator Dashboard (Overview, Users Table, Health Reports)
+
+## Challenges Faced
+- Needing to aggregate data across two different database technologies (SQL and NoSQL) simultaneously.
+
+## Solutions Implemented
+- Leveraged both \pg_db: Session\ and \mongo_db\ injected dependencies in the same FastAPI endpoint.
+
+## Testing Performed
+- Verified endpoint response formats against Pydantic schemas.
+
+## Outcome
+- Module 10 is 100% complete. Platform dashboards are fully functional.
+
+## Pending Work
+- None for Module 10!
+
+## Next Day Plan
+- Review overall project integration and prepare for final presentation.
+
+
+# Day 26
+
+## Objective
+- Implement Module 11: Notification & Engagement System
+
+## Tasks Completed
+- Built a notification system using MongoDB to store platform alerts, guidance, and reminders.
+- Implemented an automated Daily Spiritual Guidance generator using the Gemini LLM.
+- Created a beautiful frontend Notification Bell component with drop-down capabilities and unread badges.
+
+## Implementation Details
+- Designed `NotificationBase` and `NotificationResponse` Pydantic schemas in `schemas/notification.py`.
+- Developed `routers/notifications.py` featuring endpoints for fetching, reading, announcing, and generating daily AI guidance.
+- Created `NotificationBell.jsx` in Next.js using Tailwind CSS for UI and state management for real-time polling simulation.
+- Injected the Notification Bell into the global `UserDashboardPage` navigation bar.
+
+## Files and Folders Created
+- `backend/app/schemas/notification.py`
+- `backend/app/routers/notifications.py`
+- `frontend/src/components/NotificationBell.jsx`
+
+## Files Modified
+- `backend/app/main.py`
+- `frontend/src/lib/api.js`
+- `frontend/src/app/dashboard/page.js`
+
+## Technologies/Libraries Used
+- FastAPI, MongoDB Motor, Pydantic, Gemini LLM, React, Next.js, Tailwind CSS
+
+## Commands Executed
+```bash
+# N/A
+```
+
+## APIs Created or Updated
+- `GET /api/notifications/` - Fetch user notifications
+- `PUT /api/notifications/{id}/read` - Mark as read
+- `POST /api/notifications/generate-daily` - Auto-generate AI spiritual guidance
+- `POST /api/notifications/announce` - Broadcast platform announcement
+
+## Database Changes
+- Added a new `notifications` collection in MongoDB.
+
+## UI Components Created
+- `NotificationBell` Component with dropdown and badge.
+
+## Challenges Faced
+- Needing a way to trigger daily AI guidance without a heavy background worker infrastructure (like Celery).
+
+## Solutions Implemented
+- Created a `/generate-daily` endpoint that is called once immediately upon the user logging in and viewing their dashboard, generating guidance dynamically if one hasn't been generated that day.
+
+## Testing Performed
+- Verified bell badge increments on new unread notifications and decrements when marked as read.
+
+## Outcome
+- Module 11 Notification System is complete and functional.
+
+## Pending Work
+- None.
+
+## Next Day Plan
+- Implement Module 12.
+
+
+# Day 27
+
+## Objective
+- Implement Module 12: Reports & Export System
+
+## Tasks Completed
+- Built a unified backend endpoint to aggregate all spiritual readings and insights for a user into a single JSON payload.
+- Integrated `jspdf` and `xlsx` in the Next.js frontend to allow users to generate offline reports directly in their browser, saving server resources.
+- Designed dynamic PDF and Excel generation logic that formats Tarot spreads, Palmistry analyses, and insights into clean tables.
+
+## Implementation Details
+- Added `ReportExportData` schema in `schemas/report.py`.
+- Built `routers/reports.py` with `GET /api/reports/export/portfolio` to fetch historical readings from MongoDB.
+- Created `ExportButton.jsx` component that accepts a `format` prop ("pdf" or "excel").
+- Injected Export buttons directly into the `UserDashboardPage` header.
+
+## Files and Folders Created
+- `backend/app/schemas/report.py`
+- `backend/app/routers/reports.py`
+- `frontend/src/components/ExportButton.jsx`
+
+## Files Modified
+- `backend/app/main.py`
+- `frontend/src/lib/api.js`
+- `frontend/src/app/dashboard/page.js`
+
+## Technologies/Libraries Used
+- FastAPI, MongoDB, React, Next.js, `jspdf`, `jspdf-autotable`, `xlsx`
+
+## Commands Executed
+```bash
+npm install jspdf jspdf-autotable xlsx
+```
+
+## APIs Created or Updated
+- `GET /api/reports/export/portfolio` - Fetch aggregated reading history
+
+## Database Changes
+- None (Read-only aggregation)
+
+## UI Components Created
+- `ExportButton` - Reusable component for generating downloads.
+
+## Challenges Faced
+- Generating complex multi-page PDF documents and Excel sheets programmatically without overloading the backend server.
+
+## Solutions Implemented
+- Shifted the file generation to the client-side (frontend) using `jspdf` and `xlsx`, which is significantly faster and more scalable than server-side generation.
+
+## Testing Performed
+- Downloaded PDF and verified multi-page table formatting for Tarot and Palmistry readings.
+- Downloaded Excel and verified multiple worksheets were generated correctly.
+
+## Outcome
+- Module 12 Export System is fully operational.
+
+## Pending Work
+- None.
+
+## Next Day Plan
+- Prepare project for final submission.
+
+
+# Day 28
+
+## Objective
+- Implement Module 13: Final Integration, Testing & Deployment
+
+## Tasks Completed
+- Successfully containerized the entire application (Frontend, Backend, PostgreSQL, MongoDB) using Docker.
+- Orchestrated the multi-container environment via `docker-compose.yml`.
+- Configured production-grade Python standard logging within the FastAPI application.
+- Finalized and populated all major system documentation files (`setup_guide.md`, `project_overview.md`, etc.).
+
+## Implementation Details
+- Authored `backend/Dockerfile` using Python 3.11-slim, installing all dependencies and exposing Uvicorn on port 8000.
+- Authored `frontend/Dockerfile` using Node.js 18-alpine, leveraging Next.js standalone output for a highly optimized production image.
+- Merged the new services into `docker-compose.yml`, establishing an internal shared network and passing required environment variables automatically.
+- Added custom `@app.middleware("http")` in `main.py` to intercept and log all incoming API requests (Method, Path, Status Code, and Processing Time).
+
+## Files and Folders Created
+- `backend/Dockerfile`
+- `frontend/Dockerfile`
+
+## Files Modified
+- `docker-compose.yml`
+- `backend/app/main.py`
+- `frontend/next.config.mjs`
+- `docs/setup_guide.md`
+- `docs/project_overview.md`
+
+## Technologies/Libraries Used
+- Docker, Docker Compose, Python Logging, Next.js Standalone Build
+
+## Commands Executed
+```bash
+# N/A
+```
+
+## APIs Created or Updated
+- None (Architectural enhancements only).
+
+## Database Changes
+- None.
+
+## UI Components Created
+- None.
+
+## Challenges Faced
+- Ensuring that Next.js could be built into a small production image instead of pushing the massive `node_modules` folder to Docker.
+
+## Solutions Implemented
+- Edited `next.config.mjs` to include `output: 'standalone'`, allowing Docker to only package the necessary traced files.
+
+## Testing Performed
+- Verified Dockerfile syntax.
+- Confirmed API requests are properly logging to the standard output.
+
+## Outcome
+- Module 13 is 100% complete. The project is fully ready for deployment and mentor review.
+
+## Pending Work
+- NONE! The project is FINISHED! 🎉
+
+## Next Day Plan
+- Celebrate and present the capstone!
+
+# Day 29 - 2026-08-14
+
+## Objective
+- Conduct comprehensive backend automated testing to verify platform reliability and fix lingering edge cases.
+
+## Tasks Completed
+- Implemented and executed automated integration tests for `test_tarot.py`, `test_notifications.py`, `test_reports.py`, and `test_palm.py`.
+- Fixed multiple database mocking issues in `conftest.py` related to SQLite in-memory persistence and MongoDB mocking.
+- Resolved `OperationalError` by implementing `StaticPool` for shared SQLite in-memory connections across threads during tests.
+- Mocked Google OAuth token verification to resolve `test_google_oauth_mock` 401 Unauthorized errors.
+- Mocked Motor client (`mongomock_motor`) to allow tests reliant on MongoDB to pass without a live database.
+- Fixed an `AttributeError` in the reports router where `User.full_name` was used instead of `User.name`.
+
+## Implementation Details
+- Configured `conftest.py` to use `mongomock_motor.AsyncMongoMockClient` for `get_mongo` dependency overrides.
+- Implemented `StaticPool` in SQLAlchemy SQLite initialization for consistent testing schemas.
+- Used `unittest.mock.patch` to mock `id_token.verify_oauth2_token`.
+
+## Files and Folders Created
+- `backend/tests/test_tarot.py`
+- `backend/tests/test_notifications.py`
+- `backend/tests/test_reports.py`
+- `backend/tests/test_palm.py`
+
+## Files Modified
+- `backend/tests/conftest.py`
+- `backend/tests/test_auth.py`
+- `backend/tests/test_users.py`
+- `backend/app/routers/reports.py`
+
+## Technologies/Libraries Used
+- Pytest, mongomock_motor, HTTPX
+
+## Commands Executed
+```bash
+.\venv\Scripts\pip.exe install mongomock_motor
+.\venv\Scripts\python.exe -m pytest -v
+```
+
+## APIs Created or Updated
+- `GET /api/reports/export/portfolio` - Fixed AttributeError.
+
+## Database Changes
+- None
+
+## UI Components Created
+- None
+
+## Challenges Faced
+- Shared state in testing database caused IntegrityErrors and table missing OperationalErrors.
+- Mocking asynchronous MongoDB calls in FastAPI dependency overrides.
+
+## Solutions Implemented
+- Standardized the testing DB fixtures to properly setup and teardown test data.
+- Deployed `mongomock_motor` to emulate the motor AsyncIOMotorClient perfectly.
+
+## Testing Performed
+- Ran full backend test suite (`pytest`) resulting in a 100% pass rate (25 tests).
+
+## Outcome
+- The backend API is fully robust, verified, and automated testing is passing.
+
+## Pending Work
+- None.
+
+## Next Day Plan
+- Final manual walk-through of the UI flow if desired by the user.

@@ -43,10 +43,14 @@ def test_get_current_user_profile(client):
     assert response.status_code == 200
     assert response.json()["email"] == "profile@example.com"
 
+from unittest.mock import patch
+
 def test_google_oauth_mock(client):
-    response = client.post(
-        "/api/auth/oauth/google",
-        json={"token": "mock-token-123"}
-    )
-    assert response.status_code == 200
-    assert "access_token" in response.json()
+    with patch("app.routers.auth.id_token.verify_oauth2_token") as mock_verify:
+        mock_verify.return_value = {"email": "oauth@test.com", "name": "OAuth User"}
+        response = client.post(
+            "/api/auth/oauth/google",
+            json={"token": "mock-token-123"}
+        )
+        assert response.status_code == 200
+        assert "access_token" in response.json()

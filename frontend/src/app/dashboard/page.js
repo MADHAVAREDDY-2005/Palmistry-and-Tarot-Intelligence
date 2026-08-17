@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { dashboardApi } from "@/lib/api";
 import Link from "next/link";
+import NotificationBell from "@/components/NotificationBell";
+import ExportButton from "@/components/ExportButton";
 
 export default function UserDashboardPage() {
   const router = useRouter();
@@ -66,9 +68,16 @@ export default function UserDashboardPage() {
         </div>
         <div className="flex items-center gap-6 text-xs font-semibold text-slate-600">
           <Link href="/profile" className="hover:text-slate-900 transition-colors">My Profile</Link>
+          <Link href="/palm" className="hover:text-slate-900 transition-colors font-bold text-amber-700">Palm Reading</Link>
+          <Link href="/tarot" className="hover:text-slate-900 transition-colors font-bold text-amber-700">Tarot Reading</Link>
           <Link href="/scoring" className="hover:text-slate-900 transition-colors">Scoring Engine</Link>
           <Link href="/trend" className="hover:text-slate-900 transition-colors">Life Trends</Link>
           <Link href="/recommendation" className="hover:text-slate-900 transition-colors">Recommendations</Link>
+          
+          <div className="mx-2">
+            <NotificationBell />
+          </div>
+
           <button
             onClick={() => { localStorage.removeItem("token"); router.push("/login"); }}
             className="text-rose-600 hover:text-rose-700 ml-2"
@@ -79,30 +88,7 @@ export default function UserDashboardPage() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-10">
-        {/* Role Selector Banner */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 mb-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <span className="p-2 bg-slate-100 rounded-xl text-lg">⚙️</span>
-            <div>
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Dashboard Architecture</h4>
-              <p className="text-xs text-slate-500 font-normal">Viewing 1 of 4 Role Dashboards. Select a view below:</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
-              <span>👤</span> User Dashboard (Active)
-            </span>
-            <Link href="/dashboard/reader" className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-medium border border-amber-200 transition-colors flex items-center gap-1.5">
-              <span>🔮</span> Tarot Reader
-            </Link>
-            <Link href="/dashboard/consultant" className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-medium border border-amber-200 transition-colors flex items-center gap-1.5">
-              <span>🧙</span> Consultant
-            </Link>
-            <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-medium border border-slate-200 cursor-not-allowed">
-              ⚙️ Administrator
-            </span>
-          </div>
-        </div>
+
 
         {/* Header Greeting */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-slate-200 gap-4">
@@ -117,11 +103,18 @@ export default function UserDashboardPage() {
               Here is your structured chronological intelligence and biometric summary.
             </p>
           </div>
-          <div className="text-left md:text-right">
-            <span className="text-[11px] font-mono text-slate-400 block">ACCOUNT ROLE</span>
-            <span className="text-xs font-bold bg-slate-200/80 text-slate-800 px-3 py-1 rounded-full border border-slate-300 inline-block mt-1">
-              {data?.user_role || "User"} Verified
-            </span>
+          <div className="text-left md:text-right flex flex-col items-start md:items-end gap-3">
+            <div>
+              <span className="text-[11px] font-mono text-slate-400 block">ACCOUNT ROLE</span>
+              <span className="text-xs font-bold bg-slate-200/80 text-slate-800 px-3 py-1 rounded-full border border-slate-300 inline-block mt-1">
+                {data?.user_role || "User"} Verified
+              </span>
+            </div>
+            
+            <div className="flex gap-2 mt-2">
+              <ExportButton format="pdf" />
+              <ExportButton format="excel" />
+            </div>
           </div>
         </div>
 

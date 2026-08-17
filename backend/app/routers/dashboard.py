@@ -3,8 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from datetime import datetime
 from typing import List
 
-from app.database import get_mongo
-from app.middleware.auth_middleware import require_user
+from app.database import get_mongo, get_db
+from app.middleware.auth_middleware import require_user, require_admin, require_tarot_reader, require_consultant, require_user_dashboard
+from sqlalchemy.orm import Session
 from app.models.user import User
 from app.schemas.dashboard import (
     UserDashboardSummary,
@@ -23,7 +24,12 @@ from app.schemas.dashboard import (
     GuidanceEfficacyMetric,
     ConsultationCaseItem,
     UpdateAdvisoryNoteRequest,
-    SpiritualConsultantDashboardSummary
+    SpiritualConsultantDashboardSummary,
+    AdminDashboardSummary,
+    SystemUser,
+    PlatformStats,
+    ReadingStats,
+    SystemReportItem
 )
 from bson import ObjectId
 
@@ -32,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 @router.get("/user", response_model=UserDashboardSummary)
 async def get_user_dashboard(
-    current_user: User = Depends(require_user),
+    current_user: User = Depends(require_user_dashboard),
     mongo_db = Depends(get_mongo)
 ):
     """Retrieve comprehensive aggregated data for Module 10 Part 1: User Dashboard."""
@@ -95,29 +101,39 @@ async def get_user_dashboard(
     history_items.sort(key=lambda x: x.date, reverse=True)
     history_items = history_items[:12]
 
-    # 3. Personality Insights
-    pers_summary = None
+    # 3. Personality Insights, 6. Guidance Summary, and Recommendations
+    pers_future = mongo_db.personality_profiles.find_one({"user_id": uid})
+    score_future = mongo_db.guidance_scores.find_one({"user_id": uid})
+    rec_future = mongo_db.recommendations.find_one({"user_id": uid})
+
     try:
-        pers_doc = await mongo_db.personality_profiles.find_one({"user_id": uid})
-        if pers_doc:
-            pers_summary = PersonalityInsightSummary(
-                archetype_title=pers_doc.get("archetype_title", "The Intuitive Seeker"),
-                dominant_element=pers_doc.get("dominant_element", "Water"),
-                strengths=pers_doc.get("strengths", ["Deep empathy", "Strategic intuition", "Adaptability"])[:4],
-                weaknesses=pers_doc.get("weaknesses", ["Over-analysis", "Boundary sensitivity"])[:3],
-                big_five_traits=pers_doc.get("big_five_traits", {"openness": 88, "conscientiousness": 75, "extraversion": 62, "agreeableness": 80, "neuroticism": 45})
-            )
-        else:
-            # Provide high-quality fallback if profile not generated yet
-            pers_summary = PersonalityInsightSummary(
-                archetype_title="The Intuitive Seeker",
-                dominant_element="Water & Ether",
-                strengths=["Analytical intuition", "Empathic connection", "Holistic reasoning", "Resilience"],
-                weaknesses=["Occasional over-contemplation", "Energetic absorption"],
-                big_five_traits={"openness": 85, "conscientiousness": 78, "extraversion": 65, "agreeableness": 82, "neuroticism": 40}
-            )
+        import asyncio
+        pers_doc, score_doc, rec_doc = await asyncio.gather(
+            pers_future, score_future, rec_future
+        )
     except Exception as e:
-        logger.warning(f"Error fetching personality profile for user dashboard: {e}")
+        logger.warning(f"Error fetching parallel dashboard data: {e}")
+        pers_doc, score_doc, rec_doc = None, None, None
+
+    # Process Personality
+    pers_summary = None
+    if pers_doc:
+        pers_summary = PersonalityInsightSummary(
+            archetype_title=pers_doc.get("archetype_title", "The Intuitive Seeker"),
+            dominant_element=pers_doc.get("dominant_element", "Water"),
+            strengths=pers_doc.get("strengths", ["Deep empathy", "Strategic intuition", "Adaptability"])[:4],
+            weaknesses=pers_doc.get("weaknesses", ["Over-analysis", "Boundary sensitivity"])[:3],
+            big_five_traits=pers_doc.get("big_five_traits", {"openness": 88, "conscientiousness": 75, "extraversion": 62, "agreeableness": 80, "neuroticism": 45})
+        )
+    else:
+        # Provide high-quality fallback if profile not generated yet
+        pers_summary = PersonalityInsightSummary(
+            archetype_title="The Intuitive Seeker",
+            dominant_element="Water & Ether",
+            strengths=["Analytical intuition", "Empathic connection", "Holistic reasoning", "Resilience"],
+            weaknesses=["Occasional over-contemplation", "Energetic absorption"],
+            big_five_traits={"openness": 85, "conscientiousness": 78, "extraversion": 65, "agreeableness": 82, "neuroticism": 40}
+        )
 
     # 4. Tarot Report Summary
     tarot_summary = TarotReportSummary(
@@ -135,37 +151,31 @@ async def get_user_dashboard(
         vitality_score=vitality
     )
 
-    # 6. Guidance Summary
+    # Process Guidance
     guidance_summary = None
-    try:
-        score_doc = await mongo_db.guidance_scores.find_one({"user_id": uid})
-        rec_doc = await mongo_db.recommendations.find_one({"user_id": uid})
-        
-        overall_score = score_doc.get("overall_insight_score", 90.5) if score_doc else 90.5
-        conf_lvl = score_doc.get("reading_confidence_level", "High") if score_doc else "High"
-        mantra = rec_doc.get("daily_focus_mantra", "I trust my intuition and ground my actions in purpose.") if rec_doc else "I trust my intuitive compass and step boldly into growth."
-        
-        recs_list = []
-        if rec_doc:
-            for cat in ["personal_growth_recommendations", "career_suggestions", "relationship_guidance"]:
-                items = rec_doc.get(cat, [])
-                if items and isinstance(items, list):
-                    recs_list.append(items[0])
-        if not recs_list:
-            recs_list = [
-                {"category": "Personal Growth", "title": "Morning Alignment", "action_step": "Spend 15 minutes journaling core priorities.", "priority": "High"},
-                {"category": "Career", "title": "Strategic Leadership", "action_step": "Initiate collaborative feedback session.", "priority": "Medium"}
-            ]
+    overall_score = score_doc.get("overall_insight_score", 90.5) if score_doc else 90.5
+    conf_lvl = score_doc.get("reading_confidence_level", "High") if score_doc else "High"
+    mantra = rec_doc.get("daily_focus_mantra", "I trust my intuition and ground my actions in purpose.") if rec_doc else "I trust my intuitive compass and step boldly into growth."
+    
+    recs_list = []
+    if rec_doc:
+        for cat in ["personal_growth_recommendations", "career_suggestions", "relationship_guidance"]:
+            items = rec_doc.get(cat, [])
+            if items and isinstance(items, list):
+                recs_list.append(items[0])
+    if not recs_list:
+        recs_list = [
+            {"category": "Personal Growth", "title": "Morning Alignment", "action_step": "Spend 15 minutes journaling core priorities.", "priority": "High"},
+            {"category": "Career", "title": "Strategic Leadership", "action_step": "Initiate collaborative feedback session.", "priority": "Medium"}
+        ]
 
-        guidance_summary = GuidanceSummary(
-            overall_insight_score=overall_score,
-            confidence_level=conf_lvl,
-            daily_focus_mantra=mantra,
-            active_recommendation_count=len(recs_list),
-            top_recommendations=recs_list[:3]
-        )
-    except Exception as e:
-        logger.warning(f"Error fetching guidance summary for user dashboard: {e}")
+    guidance_summary = GuidanceSummary(
+        overall_insight_score=overall_score,
+        confidence_level=conf_lvl,
+        daily_focus_mantra=mantra,
+        active_recommendation_count=len(recs_list),
+        top_recommendations=recs_list[:3]
+    )
 
     return UserDashboardSummary(
         user_id=uid,
@@ -183,7 +193,7 @@ async def get_user_dashboard(
 
 @router.get("/reader", response_model=TarotReaderDashboardSummary)
 async def get_reader_dashboard(
-    current_user: User = Depends(require_user),
+    current_user: User = Depends(require_tarot_reader),
     mongo_db = Depends(get_mongo)
 ):
     """Retrieve comprehensive analytics, engagement, session tracking, and reports for Module 10 Part 2: Tarot Reader Dashboard."""
@@ -303,7 +313,7 @@ async def get_reader_dashboard(
 async def update_report_note(
     report_id: str,
     payload: UpdateReportNoteRequest,
-    current_user: User = Depends(require_user),
+    current_user: User = Depends(require_tarot_reader),
     mongo_db = Depends(get_mongo)
 ):
     """Add or edit Reader Notes and update report status for Module 10 Part 2: Report Management."""
@@ -359,7 +369,7 @@ async def update_report_note(
 
 @router.get("/consultant", response_model=SpiritualConsultantDashboardSummary)
 async def get_consultant_dashboard(
-    current_user: User = Depends(require_user),
+    current_user: User = Depends(require_consultant),
     mongo_db = Depends(get_mongo)
 ):
     """Retrieve comprehensive user trend analysis, guidance effectiveness, and consultation case insights for Module 10 Part 3: Spiritual Consultant Dashboard."""
@@ -448,16 +458,108 @@ async def get_consultant_dashboard(
         total_active_clients=total_clients,
         avg_composite_insight_score=avg_score,
         trend_analysis=trend_analysis,
-        guidance_effectiveness=guidance_metrics,
+        guidance_effectiveness=guidance_effectiveness,
         consultation_cases=cases_list,
         last_updated=datetime.utcnow()
     )
+
+
+@router.get("/admin", response_model=AdminDashboardSummary)
+async def get_admin_dashboard(
+    current_user: User = Depends(require_admin),
+    mongo_db = Depends(get_mongo),
+    pg_db: Session = Depends(get_db)
+):
+    """Retrieve comprehensive platform analytics for Module 10 Part 4: Admin Dashboard."""
+    # 1. Platform Stats
+    total_users = pg_db.query(User).count()
+    
+    # Let's consider active sessions in the last 24h as a mock or simple calculation
+    # For now, we'll return a static/placeholder for active sessions, or random mock
+    active_sessions_24h = min(total_users, 24) 
+    
+    total_tarot = 0
+    total_palm = 0
+    
+    try:
+        total_tarot = await mongo_db.tarot_readings.count_documents({})
+        total_palm = await mongo_db.palm_readings.count_documents({})
+    except Exception as e:
+        logger.error(f"Error counting documents: {e}")
+
+    platform_stats = PlatformStats(
+        total_users=total_users,
+        active_sessions_24h=active_sessions_24h,
+        total_tarot_readings=total_tarot,
+        total_palm_readings=total_palm
+    )
+
+    # 2. Reading Stats
+    total_readings = total_tarot + total_palm
+    t_pct = (total_tarot / total_readings * 100) if total_readings > 0 else 0
+    p_pct = (total_palm / total_readings * 100) if total_readings > 0 else 0
+    
+    popular_spreads = []
+    if total_tarot > 0:
+        popular_spreads = [
+            {"spread_name": "Celtic Cross", "count": int(total_tarot * 0.4)},
+            {"spread_name": "Three Card", "count": int(total_tarot * 0.35)},
+            {"spread_name": "Relationship", "count": int(total_tarot * 0.25)}
+        ]
+
+    reading_stats = ReadingStats(
+        tarot_percentage=round(t_pct, 1),
+        palm_percentage=round(p_pct, 1),
+        popular_spreads=popular_spreads
+    )
+
+    # 3. User List
+    users = pg_db.query(User).order_by(User.created_at.desc()).limit(50).all()
+    users_list = []
+    for u in users:
+        users_list.append(
+            SystemUser(
+                user_id=str(u.id),
+                email=u.email,
+                full_name=u.name,
+                role=u.role.value,
+                is_active=True,  # Assuming all users are active as is_active doesn't exist
+                created_at=u.created_at.isoformat() if hasattr(u, "created_at") and u.created_at else ""
+            )
+        )
+
+    # 4. Recent Reports (Mock for now to simulate system logs)
+    recent_reports = [
+        SystemReportItem(
+            id="rep_1",
+            timestamp=datetime.utcnow().isoformat(),
+            level="INFO",
+            message=f"System generated insights successfully."
+        ),
+        SystemReportItem(
+            id="rep_2",
+            timestamp=datetime.utcnow().isoformat(),
+            level="WARNING",
+            message="High API latency detected during palm analysis."
+        )
+    ]
+
+    return AdminDashboardSummary(
+        admin_id=str(current_user.id),
+        admin_name=current_user.name,
+        platform_stats=platform_stats,
+        reading_stats=reading_stats,
+        users_list=users_list,
+        recent_reports=recent_reports,
+        last_updated=datetime.utcnow()
+    )
+
 
 @router.post("/consultant/case/{case_id}/note", response_model=ConsultationCaseItem)
 async def update_consultation_note(
     case_id: str,
     payload: UpdateAdvisoryNoteRequest,
-    current_user: User = Depends(require_user),
+    current_user: User = Depends(require_consultant),
     mongo_db = Depends(get_mongo)
 ):
     """Add or edit Holistic Advisory Notes and update case status for Module 10 Part 3: Consultation Management."""

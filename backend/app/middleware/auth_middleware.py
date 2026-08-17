@@ -32,8 +32,13 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 def require_user(current_user: User = Depends(get_current_user)):
     return current_user
 
+def require_user_dashboard(current_user: User = Depends(get_current_user)):
+    if current_user.role not in [RoleEnum.USER, RoleEnum.ADMINISTRATOR]:
+        raise HTTPException(status_code=403, detail="Not enough permissions")
+    return current_user
+
 def require_tarot_reader(current_user: User = Depends(get_current_user)):
-    if current_user.role not in [RoleEnum.TAROT_READER, RoleEnum.SPIRITUAL_CONSULTANT, RoleEnum.ADMINISTRATOR]:
+    if current_user.role not in [RoleEnum.TAROT_READER, RoleEnum.ADMINISTRATOR]:
         raise HTTPException(status_code=403, detail="Not enough permissions")
     return current_user
 

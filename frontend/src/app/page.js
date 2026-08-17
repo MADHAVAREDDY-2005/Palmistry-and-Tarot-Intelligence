@@ -203,7 +203,7 @@ export default function Home() {
             {[
               {
                 role: "User Dashboard",
-                badge: "Active (Part 1)",
+                badge: "Active",
                 badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
                 icon: "👤",
                 desc: "Aggregates reading history, personality insights, tarot/palm reports, and actionable weekly recommendations.",
@@ -211,7 +211,7 @@ export default function Home() {
               },
               {
                 role: "Tarot Reader",
-                badge: "Active (Part 2)",
+                badge: "Active",
                 badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
                 icon: "🔮",
                 desc: "Reading session analytics, client engagement metrics, spread effectiveness, and historical accuracy logs.",
@@ -219,7 +219,7 @@ export default function Home() {
               },
               {
                 role: "Consultant",
-                badge: "Active (Part 3)",
+                badge: "Active",
                 badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
                 icon: "🧙",
                 desc: "Longitudinal user trend analysis, guidance scoring distribution, and multi-domain progress tracking.",
@@ -227,11 +227,11 @@ export default function Home() {
               },
               {
                 role: "Administrator",
-                badge: "Upcoming (Part 4)",
-                badgeColor: "bg-slate-100 text-slate-700 border-slate-200",
+                badge: "Active",
+                badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
                 icon: "⚙️",
                 desc: "System health, user role governance, platform-wide LLM token utilization, and database reports.",
-                link: "/dashboard"
+                link: "/dashboard/admin"
               },
             ].map((item, idx) => (
               <div

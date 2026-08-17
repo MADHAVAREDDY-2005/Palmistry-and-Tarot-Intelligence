@@ -440,24 +440,33 @@ export default function ProfilePage() {
                 </Link>
               </div>
             ) : (
-              sessions.map((session) => (
-                <div key={session.id} className="p-5 border border-gray-100 rounded-xl hover:border-[#E8D5B7] transition-colors shadow-sm bg-white flex justify-between items-center">
-                  <div>
-                    <h3 className="font-bold text-gray-900 capitalize">{session.type.toLowerCase()} Reading</h3>
-                    <p className="text-sm text-gray-500">
-                      {new Date(session.created_at).toLocaleDateString()} at {new Date(session.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </p>
+              sessions.map((session) => {
+                // Ensure date is parsed as UTC by appending Z if missing
+                const dateStr = session.created_at.endsWith('Z') ? session.created_at : session.created_at + 'Z';
+                const dateObj = new Date(dateStr);
+                
+                return (
+                  <div key={session.id} className="p-5 border border-gray-100 rounded-xl hover:border-[#E8D5B7] transition-colors shadow-sm bg-white flex justify-between items-center">
+                    <div>
+                      <h3 className="font-bold text-gray-900 capitalize">{session.type.toLowerCase()} Reading</h3>
+                      <p className="text-sm text-gray-500">
+                        {dateObj.toLocaleDateString()} at {dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="text-xs font-semibold px-2 py-1 bg-green-50 text-green-700 rounded-full">
+                        {session.status}
+                      </span>
+                      <Link 
+                        href={`/reading/${session.type.toLowerCase()}/${session.id}`}
+                        className="text-sm font-medium text-[#C4956A] hover:text-[#9A734D]"
+                      >
+                        View Details &rarr;
+                      </Link>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs font-semibold px-2 py-1 bg-green-50 text-green-700 rounded-full">
-                      {session.status}
-                    </span>
-                    <button className="text-sm font-medium text-[#C4956A] hover:text-[#9A734D]">
-                      View Details &rarr;
-                    </button>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </section>
         )}
