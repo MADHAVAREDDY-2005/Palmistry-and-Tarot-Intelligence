@@ -8,9 +8,8 @@ services:
   # MongoDB Private Service (requires Starter plan on Render due to disk)
   - type: pserv
     name: infosys-mongodb
-    env: image
-    image:
-      imagePath: mongo:7.0
+    env: docker
+    dockerfilePath: ./mongo/Dockerfile
     disk:
       name: mongodb-data
       mountPath: /data/db
