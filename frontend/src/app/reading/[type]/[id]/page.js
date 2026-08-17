@@ -21,20 +21,15 @@ export default function ReadingDetailsPage() {
         return;
       }
       
-      const apiType = type.toLowerCase() === "palmistry" ? "palm" : "tarot";
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/${apiType}/readings/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
+        const sessions = JSON.parse(localStorage.getItem("sessions") || "[]");
+        const session = sessions.find(s => s.id === id);
         
-        if (!res.ok) {
-          throw new Error("Could not fetch reading details.");
+        if (!session) {
+          throw new Error("Could not find reading details locally.");
         }
         
-        const data = await res.json();
-        setReading(data);
+        setReading(session.data);
       } catch (err) {
         setError(err.message);
       } finally {

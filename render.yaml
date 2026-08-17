@@ -1,51 +1,16 @@
-databases:
-  # Managed PostgreSQL Database
-  - name: infosys-postgres
-    databaseName: infosys
-    user: infosys_admin
-
 services:
-  # MongoDB Private Service (requires Starter plan on Render due to disk)
-  - type: pserv
-    name: infosys-mongodb
-    env: docker
-    dockerfilePath: ./mongo/Dockerfile
-    disk:
-      name: mongodb-data
-      mountPath: /data/db
-      sizeGB: 1
-    envVars:
-      - key: MONGO_INITDB_ROOT_USERNAME
-        value: mongo_admin
-      - key: MONGO_INITDB_ROOT_PASSWORD
-        generateValue: true
-
-  # FastAPI Backend Service
+  # FastAPI Backend Service (Free Tier)
   - type: web
     name: infosys-backend
     env: docker
     dockerfilePath: ./backend/Dockerfile
     envVars:
-      # Connect to Postgres
+      # You will need to provide these securely in the Render Dashboard
       - key: DATABASE_URL
-        fromDatabase:
-          name: infosys-postgres
-          property: connectionString
-      # Connect to MongoDB Private Service
-      - key: MONGO_URL
-        value: mongodb://mongo_admin:${MONGO_INITDB_ROOT_PASSWORD}@infosys-mongodb:27017/
-      # Security Keys (Set these securely in the Render Dashboard!)
+        sync: false
+      - key: MONGO_URI
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: JWT_SECRET_KEY
         generateValue: true
-
-  # Next.js Frontend Service
-  - type: web
-    name: infosys-frontend
-    env: docker
-    dockerfilePath: ./frontend/Dockerfile
-    envVars:
-      # Automatically point to the backend service deployed above
-      - key: NEXT_PUBLIC_API_URL
-        value: https://infosys-backend.onrender.com/api

@@ -39,12 +39,23 @@ export default function PalmReadingPage() {
         return;
       }
       
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/palm/upload`, {
+      const toBase64 = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+      
+      const base64Image = await toBase64(file);
+
+      const res = await fetch("/api/generate", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "palmistry",
+          prompt: "Analyze this palm line structure in detail. Provide 'features' (palm_shape, finger_length, flexibility), 'life_line', 'head_line', 'heart_line', 'fate_line', and an 'overall_reading'.",
+          imageBase64: base64Image
+        }),
       });
 
       if (!res.ok) {
@@ -54,6 +65,11 @@ export default function PalmReadingPage() {
 
       const data = await res.json();
       setResult(data);
+      
+      // Save locally to mock the backend
+      const session = { id: Date.now().toString(), type: 'PALM', data, created_at: new Date().toISOString() };
+      const sessions = JSON.parse(localStorage.getItem('sessions') || '[]');
+      localStorage.setItem('sessions', JSON.stringify([session, ...sessions]));
     } catch (err) {
       setError(err.message);
     } finally {
